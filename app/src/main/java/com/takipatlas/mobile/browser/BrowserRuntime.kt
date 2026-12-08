@@ -7,6 +7,8 @@ interface BrowserRuntime {
     val view: WebView
     val state: StateFlow<BrowserUiState>
     fun present()
+    fun openLoginPage()
+    fun openExternalLogin()
     fun conceal()
     fun reload()
     fun checkSession()

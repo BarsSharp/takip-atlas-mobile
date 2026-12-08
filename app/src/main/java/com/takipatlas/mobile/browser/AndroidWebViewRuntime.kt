@@ -3,6 +3,7 @@ package com.takipatlas.mobile.browser
 import android.content.Intent
 import android.net.Uri
 import android.net.http.SslError
+import android.view.MotionEvent
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
@@ -29,6 +30,7 @@ class AndroidWebViewRuntime(
     private val fileChooser: (ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams) -> Boolean
 ) : BrowserRuntime {
     private val instagramHome = "https://www.instagram.com/"
+    private val instagramLogin = "https://www.instagram.com/accounts/login/"
     private val cookies = CookieManager.getInstance()
     private val mutable = MutableStateFlow(BrowserUiState())
     override val state: StateFlow<BrowserUiState> = mutable
@@ -51,6 +53,12 @@ class AndroidWebViewRuntime(
     private fun createView(): WebView = WebView(activity).apply {
         setBackgroundColor(android.graphics.Color.WHITE)
         isVerticalScrollBarEnabled = true
+        isFocusable = true
+        isFocusableInTouchMode = true
+        setOnTouchListener { touchedView, event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) touchedView.requestFocus()
+            false // Do not swallow touches: links, input fields and scrolling must work.
+        }
         settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -190,7 +198,8 @@ class AndroidWebViewRuntime(
             if (destroyed || !presented) return@post
             if (webView.url.isNullOrBlank()) {
                 update { it.copy(error = null, loading = true, openedOnce = true) }
-                webView.loadUrl(instagramHome)
+                // Avoid the Instagram mobile app-promotion landing screen.
+                webView.loadUrl(instagramLogin)
             } else checkSession()
         }
     }
@@ -203,13 +212,27 @@ class AndroidWebViewRuntime(
         checkSession()
     }
 
+    override fun openLoginPage() {
+        if (destroyed) return
+        update { it.copy(error = null, loading = true, progress = 0) }
+        webView.post {
+            if (!destroyed && presented && foreground) webView.loadUrl(instagramLogin)
+        }
+    }
+
+    override fun openExternalLogin() {
+        if (destroyed) return
+        runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(instagramLogin))) }
+            .onFailure { showError("Sistem tarayıcısı açılamadı.") }
+    }
+
     override fun reload() {
         if (destroyed) return
         update { it.copy(error = null, progress = 0, loading = true) }
         webView.post {
             if (destroyed) return@post
             if (webView.url.isNullOrBlank() || mutable.value.session == SessionStatus.CONNECTION_ERROR) {
-                webView.loadUrl(instagramHome)
+                webView.loadUrl(instagramLogin)
             } else {
                 webView.reload()
             }
