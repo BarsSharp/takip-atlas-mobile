@@ -1,6 +1,7 @@
 package com.takipatlas.mobile
 
 import android.view.View
+import android.view.MotionEvent
 import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.compose.ui.test.assertIsDisplayed
@@ -21,6 +22,7 @@ import org.junit.runner.RunWith
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Tests an actual tap inside the Android WebView, not only the Compose login button.
@@ -35,6 +37,7 @@ class WebViewTouchUiTest {
         compose.onNodeWithText("INSTAGRAM TARAYICISI").assertIsDisplayed()
 
         lateinit var web: WebView
+        val nativeTouchDowns = AtomicInteger(0)
         compose.activityRule.scenario.onActivity { activity ->
             fun findWebView(node: View): WebView? {
                 if (node is WebView) return node
@@ -48,10 +51,17 @@ class WebViewTouchUiTest {
             }
             web = findWebView(activity.window.decorView) ?: error("No attached WebView")
             web.stopLoading()
+            web.setOnTouchListener { view, event ->
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                    nativeTouchDowns.incrementAndGet()
+                    view.requestFocus()
+                }
+                false
+            }
             web.loadDataWithBaseURL(
                 null,
                 """<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-                <body style="margin:0"><button id="touch" style="width:100vw;height:100vh;font-size:30px"
+                <body style="margin:0"><button id="touch" style="position:fixed;left:0;top:0;width:100%;height:100%;z-index:9999;font-size:30px"
                   onclick="window.tapCount=(window.tapCount||0)+1">Touch target</button>
                 <script>window.tapCount=0;</script></body></html>""",
                 "text/html", "UTF-8", null
@@ -67,8 +77,19 @@ class WebViewTouchUiTest {
             Thread.sleep(150)
         }
         assertTrue("Offline page did not load", ready)
+        val elementAtCenter = evaluate(
+            web,
+            "(document.elementFromPoint(window.innerWidth/2,window.innerHeight/2)||{}).id"
+        )
+        val sizeInfo = evaluate(
+            web, "JSON.stringify({w:window.innerWidth,h:window.innerHeight,body:document.body.clientHeight})"
+        )
         onView(isAssignableFrom(WebView::class.java)).perform(click())
-        assertEquals("1", evaluate(web, "window.tapCount"))
+        val jsClicks = evaluate(web, "window.tapCount")
+        assertEquals(
+            "WebView native ACTION_DOWN count=${nativeTouchDowns.get()}; centerNode=$elementAtCenter; size=$sizeInfo",
+            "1", jsClicks
+        )
     }
 
     private fun evaluate(web: WebView, script: String): String {
