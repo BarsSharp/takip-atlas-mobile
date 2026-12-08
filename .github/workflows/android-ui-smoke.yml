@@ -50,6 +50,8 @@ jobs:
           script: |
             gradle wrapper --gradle-version 8.13 --distribution-type bin
             ./gradlew --no-daemon :app:connectedDebugAndroidTest
+            # Android test runner uninstalls the target APK; reinstall for screenshot QA.
+            ./gradlew --no-daemon :app:installDebug
             mkdir -p ui-screenshots
             adb shell am start -n com.takipatlas.mobile/.MainActivity
             sleep 4
