@@ -399,6 +399,27 @@ private fun BrowserScreen(browser: BrowserRuntime, status: BrowserUiState, onClo
             }
         }
 
+
+        // Native login action: reachable even if the embedded site's landing page is unresponsive.
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Button(
+                onClick = browser::openLoginPage,
+                modifier = Modifier.weight(1f).height(48.dp)
+                    .semantics { contentDescription = "Instagram giriş formunu doğrudan aç" },
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Ink)
+            ) {
+                Text("Giriş formunu aç", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+            TextButton(onClick = browser::openExternalLogin) {
+                Text("Dış tarayıcı", color = Muted, fontSize = 11.sp)
+            }
+        }
+
         if (status.error != null) {
             Surface(
                 color = Color(0xFF3B2634), shape = RoundedCornerShape(10.dp),
@@ -428,7 +449,7 @@ private fun BrowserScreen(browser: BrowserRuntime, status: BrowserUiState, onClo
         }
 
         Text(
-            "Instagram sayfası • Kimlik bilgileri Takip Atlas'a aktarılmaz",
+            "Giriş Instagram\'a aittir • Dış tarayıcı oturumu paylaşılmaz",
             color = Muted,
             fontSize = 10.sp,
             textAlign = TextAlign.Center,

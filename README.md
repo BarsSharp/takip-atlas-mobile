@@ -1,5 +1,14 @@
 # Takip Atlas Mobile
 
+## v0.2.2 — Giriş formu ve dokunma düzeltmesi
+
+- İlk WebView ekranı Instagram'ın resmî `/accounts/login/` adresini açar.
+- Gömülü Instagram karşılama ekranı çalışmazsa, uygulama üst çubuğundaki **Giriş formunu aç** düğmesi doğrudan giriş rotasına gider.
+- WebView bağlantıları, form alanları ve kaydırma için dokunma olayları engellenmez; klavye odağı desteklenir.
+- **Dış tarayıcı** yalnızca kullanıcı tarafından seçilebilen bir alternatif; harici tarayıcı oturumu uygulamanın çerez deposuna aktarılmaz.
+- Gerçek Instagram girişinin tamamlanması fiziksel Android telefonda ayrıca test edilmelidir.
+
+
 Android/Kotlin/Jetpack Compose uygulaması. **v0.2.0 bağlantı ve tarayıcı oturumu kilometre taşı**.
 
 ## Bu sürümde gerçekten çalışanlar
