@@ -23,6 +23,7 @@ class InstagramLoginUiTest {
         compose.onNodeWithContentDescription("Instagram tarayıcısını aç ve giriş yap").assertIsDisplayed()
         compose.onNodeWithContentDescription("Instagram tarayıcısını aç ve giriş yap").performClick()
         compose.onNodeWithText("INSTAGRAM TARAYICISI").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Instagram giriş formunu doğrudan aç").assertIsDisplayed().performClick()
         compose.onNodeWithText("Bitir").performClick()
         compose.onNodeWithText("BAĞLANTI MERKEZİ").assertIsDisplayed()
         compose.onNodeWithContentDescription("Instagram tarayıcısını aç ve giriş yap").performClick()
