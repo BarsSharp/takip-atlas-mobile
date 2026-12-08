@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -155,6 +157,8 @@ private fun ConnectionHome(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(start = 22.dp, end = 22.dp, top = 24.dp, bottom = 36.dp)
         ) {
@@ -323,7 +327,9 @@ private fun SafetyRow(index: String, description: String) {
 private fun BrowserScreen(browser: BrowserRuntime, status: BrowserUiState, onClose: () -> Unit) {
     LaunchedEffect(browser) { browser.present() }
 
-    Column(modifier = Modifier.fillMaxSize().background(Ink)) {
+    Column(
+        modifier = Modifier.fillMaxSize().background(Ink).statusBarsPadding().navigationBarsPadding()
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically
