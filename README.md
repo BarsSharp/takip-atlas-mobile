@@ -1,15 +1,39 @@
 # Takip Atlas Mobile
 
-Bağımsız Android uygulaması (Kotlin + Jetpack Compose + AndroidX WebKit/Chromium + Room/SQLite).
+Android/Kotlin/Jetpack Compose uygulaması. **v0.2.0 bağlantı ve tarayıcı oturumu kilometre taşı**.
 
-**Durum:** v0.1.0 geliştirme başlangıcı; henüz canlı Instagram tarama işlevi yoktur. Kullanıcı girişini standart Instagram sayfası üzerinden yapar; şifre veya oturum çerezi uygulama tarafından toplanmaz.
+## Bu sürümde gerçekten çalışanlar
+
+- Özenli, tek amaçlı bağlantı/profil başlangıç arayüzü.
+- Büyük, açıkça tıklanabilir **Instagram'da giriş yap** düğmesi.
+- Instagram girişini gerçek WebView içinde gösterme; geri, yenile, uygulamaya dön.
+- Sadece Instagram/Facebook HTTPS sayfalarını içeride tutma; diğer HTTPS bağlantılarını sistem tarayıcısına yönlendirme.
+- Sayfa yükleme ilerlemesi, bağlantı ve SSL hata mesajları, güvenli durdurma.
+- Oturum çerezinin **varlığına** bakarak "oturum izi" gösterme; **girişin kesin doğrulandığı iddia edilmez**. Şifre, doğrulama kodu ve çerez değerleri loglanmaz veya SQLite'a yazılmaz.
+- Oturum çerezlerinin WebView'in cihaz deposunda tutulması; açıkken/dönüşte yaşam döngüsü kontrolü.
+- Instagram dosya seçici akışının Android sistem dosya seçicisine aktarılması.
+- Room/SQLite hesap tablosu başlangıcı (henüz Instagram verileriyle doldurulmaz).
+- GitHub Actions birim testleri ve Debug APK üretimi.
+
+## Bu sürümde olmayanlar
+
+Profil API'si, takipçi/takip edilen taraması, Instagram API bağlantısı, görevler, otomatik takipten çıkarma ve arka planda tarama **henüz yok**. Gerçek Instagram oturumu cihazda ayrıca denenmelidir; Instagram gömülü tarayıcıya kısıt koyabilir.
 
 ## Derleme
 
-GitHub Actions üzerindeki **Android — Debug APK** iş akışı, `main` dalına her gönderimde birim testleri ve Debug APK üretimini dener. Başarılı koşulda APK, ilgili çalıştırmanın **Artifacts** bölümünden alınır.
+GitHub Actions > **Android — Debug APK** çalıştırması başarılıysa **Artifacts** altındaki `takip-atlas-mobile-debug-apk` ZIP'ini açıp içindeki APK'yı yükle.
 
-## Geliştirme hedefleri
+Android SDK ile yerel: `./gradlew :app:testDebugUnitTest :app:assembleDebug`.
 
-Tarayıcı yaşam döngüsü, oturum sağlığı, uygulama içindeki veri modeli, Room/SQLite arşivleri, kontrollü tarama, tutarlılık testleri ve sekiz ekranın gerçek uygulaması. Ayrıntılar `docs/` altındadır.
+## Test planı (gerçek cihaz)
 
-**Önemli:** Uygulama yalnızca ön plandayken tarama hedeflenir. Instagram doğrulama gerektiğinde otomatik işlem durur.
+1. Android 10+ telefonda APK'yı aç.
+2. **Instagram'da giriş yap** düğmesine bas: **tarayıcı görünmeli ve Instagram yüklenmeli**.
+3. Giriş alanlarını doldur. Telefon klavyesi sayfayı kapatmamalı.
+4. İki faktör/doğrulama istenirse Instagram sayfasında kendin tamamla.
+5. **Bitir** ile ana ekrana dön. Oturum izi algılandıysa doğrulanmış hesap olarak gösterilmemeli.
+6. Tekrar açınca mevcut WebView oturumuna dön.
+7. Yenile, geri, kontrol et ve ağ kopması → tekrar dene işlevlerini test et.
+8. Uygulamayı kapatıp açınca WebView oturumunun korunup korunmadığını kontrol et.
+
+Bütün mimari ve geliştirme adımları: `docs/TEKNIK_SARTNAME_V1.md`. Bu sürümün ayrıntıları: `docs/ADIM_1_GIRIS_TARAYICI_V020.md`.

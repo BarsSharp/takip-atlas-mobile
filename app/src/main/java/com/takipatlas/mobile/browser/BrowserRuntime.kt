@@ -1,11 +1,17 @@
 package com.takipatlas.mobile.browser
 
 import android.webkit.WebView
+import kotlinx.coroutines.flow.StateFlow
 
-/** The runtime has no access to the user's Instagram password or raw session cookies. */
 interface BrowserRuntime {
     val view: WebView
-    fun openLogin()
-    fun stop()
+    val state: StateFlow<BrowserUiState>
+    fun present()
+    fun conceal()
+    fun reload()
+    fun checkSession()
+    fun navigateBack()
+    fun onHostResume()
+    fun onHostPause()
     fun destroy()
 }
