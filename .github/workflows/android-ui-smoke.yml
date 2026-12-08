@@ -1,0 +1,72 @@
+name: Android — UI Smoke
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/src/main/**'
+      - 'app/src/androidTest/**'
+      - 'app/build.gradle.kts'
+      - '.github/workflows/android-ui-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    name: Login button & browser navigation
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Enable KVM
+        run: |
+          if [ -e /dev/kvm ]; then sudo chmod 666 /dev/kvm; fi
+
+      - name: UI test on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-boot-timeout: 600
+          disable-animations: true
+          script: |
+            gradle wrapper --gradle-version 8.13 --distribution-type bin
+            ./gradlew --no-daemon :app:connectedDebugAndroidTest
+            mkdir -p ui-screenshots
+            adb shell am start -n com.takipatlas.mobile/.MainActivity
+            sleep 4
+            adb exec-out screencap -p > ui-screenshots/atlas-connection.png
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-ui-emulator-screenshot
+          path: ui-screenshots/*.png
+          if-no-files-found: ignore
+
+      - name: Upload instrumented test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-ui-test-results
+          path: app/build/outputs/androidTest-results/connected/**
+          if-no-files-found: ignore
