@@ -2,7 +2,7 @@
 agp = "8.13.2"
 kotlin = "2.2.21"
 ksp = "2.2.21-2.0.4"
-composeBom = "2026.09.00"
+composeBom = "2025.09.00"
 activityCompose = "1.10.1"
 lifecycle = "2.9.4"
 webkit = "1.16.0"
