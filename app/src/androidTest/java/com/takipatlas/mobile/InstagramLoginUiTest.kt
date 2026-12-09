@@ -29,4 +29,14 @@ class InstagramLoginUiTest {
         compose.onNodeWithContentDescription("Instagram tarayıcısını aç ve giriş yap").performClick()
         compose.onNodeWithText("INSTAGRAM TARAYICISI").assertIsDisplayed()
     }
+    @Test fun diagnosticsPanelAndOfflineMotorTestAreAvailable() {
+        compose.onNodeWithContentDescription("Instagram tarayıcısını aç ve giriş yap").performClick()
+        compose.onNodeWithText("INSTAGRAM TARAYICISI").assertIsDisplayed()
+        compose.onNodeWithText("Tanı").performClick()
+        compose.onNodeWithText("TARAYICI TANI PANELİ").assertIsDisplayed()
+        compose.onNodeWithText("Motor testi").performClick()
+        compose.onNodeWithText("Çevrimdışı motor testi").assertIsDisplayed()
+        compose.onNodeWithText("Ölç").performClick()
+    }
+
 }
