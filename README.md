@@ -1,5 +1,18 @@
 # Takip Atlas Mobile
 
+## v0.2.3 — Siyah ekranın nedenini ölçme
+
+Bu sürümün amacı **Instagram girişindeki siyah ekranı düzelttiğini iddia etmek değil**, sorunun Android/WebView motorunda mı yoksa Instagram'ın web uygulamasında mı olduğunu ölçmektir.
+
+- Tarayıcı ekranında **Tanı** → **Ölç**: WebView sürümü, ana sayfa/drawing olayları, JS hata türleri ve sayıları, kaynak hata kodları, DOM ve viewport sayıları.
+- **Motor testi**: Aynı WebView içinde tamamen çevrimdışı, beyaz sayfalı büyük mavi test düğmesi. Ona dokun, sonra **Ölç**; `Yerel test tıklaması: 1` beklenir.
+- **Kopyala**: yalnızca tanılama sayıları; şifre, çerez, profil, URL query, DOM metni veya ham console mesajı yok.
+- Siyah Instagram ekranı varsa önce Tanı/Ölç/Kopyala, ardından Motor testi/Dokun/Ölç/Kopyala kıyaslaması yap.
+- **Gerçek telefon verisi olmadan** site/renderer kök nedenine dair kesin hüküm verilemez.
+
+Tam yorumlama matrisi: `docs/ADIM_1_023_SIYAH_EKRAN_TESHISI.md`.
+
+
 ## v0.2.2 — Giriş formu ve dokunma düzeltmesi
 
 - İlk WebView ekranı Instagram'ın resmî `/accounts/login/` adresini açar.
