@@ -9,6 +9,8 @@ interface BrowserRuntime {
     fun present()
     fun openLoginPage()
     fun openExternalLogin()
+    fun inspectPage()
+    fun openLocalEngineTest()
     fun conceal()
     fun reload()
     fun checkSession()
