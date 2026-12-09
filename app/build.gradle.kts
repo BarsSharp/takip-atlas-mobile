@@ -5,6 +5,11 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// The same permanent APK key is injected by CI secrets. Never commit the keystore.
+val atlasSigningPath = providers.environmentVariable("ATLAS_KEYSTORE_PATH").orNull
+val atlasSigningPassword = providers.environmentVariable("ATLAS_SIGN_PASSWORD").orNull
+val atlasSigningReady = !atlasSigningPath.isNullOrBlank() && !atlasSigningPassword.isNullOrBlank()
+
 android {
     namespace = "com.takipatlas.mobile"
     compileSdk = 36
@@ -13,12 +18,26 @@ android {
         applicationId = "com.takipatlas.mobile"
         minSdk = 29
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.2.3"
+        versionCode = 6
+        versionName = "0.2.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        if (atlasSigningReady) {
+            create("atlasPermanent") {
+                storeFile = file(atlasSigningPath!!)
+                storePassword = atlasSigningPassword
+                keyAlias = "atlas-mobile"
+                keyPassword = atlasSigningPassword
+            }
+        }
+    }
+
     buildTypes {
+        getByName("debug") {
+            if (atlasSigningReady) signingConfig = signingConfigs.getByName("atlasPermanent")
+        }
         release { isMinifyEnabled = false }
     }
 
