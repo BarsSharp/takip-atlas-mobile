@@ -466,10 +466,7 @@ private fun BrowserScreen(browser: BrowserRuntime, status: BrowserUiState, onClo
                         TextButton(onClick = browser::inspectPage) {
                             Text("Ölç", color = Accent, fontSize = 11.sp)
                         }
-                        TextButton(onClick = {
-                            browser.openLocalEngineTest()
-                            browser.inspectPage()
-                        }) {
+                        TextButton(onClick = browser::openLocalEngineTest) {
                             Text("Motor testi", color = Accent, fontSize = 11.sp)
                         }
                         TextButton(onClick = browser::openLoginPage) {
