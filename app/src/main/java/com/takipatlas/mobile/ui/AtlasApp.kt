@@ -332,6 +332,8 @@ private fun SafetyRow(index: String, description: String) {
 @Composable
 private fun BrowserScreen(browser: BrowserRuntime, status: BrowserUiState, onClose: () -> Unit) {
     var showDiagnostics by remember { mutableStateOf(false) }
+    // Browser gets maximum available height so third-party consent dialogs fit on Android 12.
+    var showNavigation by remember { mutableStateOf(false) }
     val context = LocalContext.current
     LaunchedEffect(browser) { browser.present() }
 
@@ -350,11 +352,16 @@ private fun BrowserScreen(browser: BrowserRuntime, status: BrowserUiState, onClo
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
             }
+            TextButton(onClick = { showNavigation = !showNavigation }) {
+                Text(if (showNavigation) "Daralt" else "Araçlar", color = Muted, fontSize = 12.sp)
+            }
             TextButton(onClick = onClose) {
                 Text("Bitir", color = Accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
 
+        // Maximise Instagram viewport during login; fixed/modals can otherwise be clipped.
+        if (showNavigation || showDiagnostics) {
         Surface(
             color = Navy,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
@@ -417,6 +424,7 @@ private fun BrowserScreen(browser: BrowserRuntime, status: BrowserUiState, onClo
                 Text("Kontrol et", fontSize = 12.sp, color = Accent)
             }
         }
+        } // expanded browser tools
 
 
         // Native login action: reachable even if the embedded site's landing page is unresponsive.
@@ -514,13 +522,15 @@ private fun BrowserScreen(browser: BrowserRuntime, status: BrowserUiState, onClo
             }
         }
 
-        Text(
-            "Giriş Instagram\'a aittir • Dış tarayıcı oturumu paylaşılmaz",
-            color = Muted,
-            fontSize = 10.sp,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 11.dp, horizontal = 10.dp)
-        )
+        if (showNavigation) {
+            Text(
+                "Giriş Instagram\'a aittir • Dış tarayıcı oturumu paylaşılmaz",
+                color = Muted,
+                fontSize = 10.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 11.dp, horizontal = 10.dp)
+            )
+        }
     }
 }
