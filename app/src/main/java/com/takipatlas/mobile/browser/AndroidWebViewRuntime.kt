@@ -350,6 +350,19 @@ class AndroidWebViewRuntime(
                         nodes:b?b.getElementsByTagName("*").length:0,
                         visibleChars:b&&b.innerText?b.innerText.length:0,
                         inputs:d.querySelectorAll("input").length,
+                        dialogs:d.querySelectorAll('[role="dialog"], dialog[open]').length,
+                        ariaModal:d.querySelectorAll('[aria-modal="true"]').length,
+                        center:(function(){
+                            var e=d.elementFromPoint((innerWidth||0)/2,(innerHeight||0)/2);
+                            if(!e) return {tag:"NONE",position:"?",z:"?",opacity:"?"};
+                            var st=getComputedStyle(e);
+                            return {
+                                tag:String(e.tagName||"").slice(0,20),
+                                position:String(st.position||"").slice(0,20),
+                                z:String(st.zIndex||"").slice(0,12),
+                                opacity:String(st.opacity||"").slice(0,12)
+                            };
+                        })(),
                         viewportW:Math.round(innerWidth||0),
                         viewportH:Math.round(innerHeight||0),
                         testClicks:Number(window.atlasProbeClicks||0)
@@ -372,6 +385,12 @@ class AndroidWebViewRuntime(
                         elementCount = parsed?.optInt("nodes"),
                         textLength = parsed?.optInt("visibleChars"),
                         inputCount = parsed?.optInt("inputs"),
+                        dialogCount = parsed?.optInt("dialogs"),
+                        ariaModalCount = parsed?.optInt("ariaModal"),
+                        centerElement = parsed?.optJSONObject("center")?.optString("tag", "?") ?: "?",
+                        centerPosition = parsed?.optJSONObject("center")?.optString("position", "?") ?: "?",
+                        centerZIndex = parsed?.optJSONObject("center")?.optString("z", "?") ?: "?",
+                        centerOpacity = parsed?.optJSONObject("center")?.optString("opacity", "?") ?: "?",
                         viewport = if (parsed != null)
                             "${parsed.optInt("viewportW")}x${parsed.optInt("viewportH")}"
                             else "Bilinmiyor",
