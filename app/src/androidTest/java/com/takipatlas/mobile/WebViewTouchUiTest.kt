@@ -77,6 +77,13 @@ class WebViewTouchUiTest {
             Thread.sleep(150)
         }
         assertTrue("Offline page did not load", ready)
+        // WebView must request light page colors even though Atlas Compose UI stays navy.
+        assertEquals(
+            "WebView reports dark prefers-color-scheme; modal may be auto-darkened",
+            "false",
+            evaluate(web, "window.matchMedia('(prefers-color-scheme: dark)').matches")
+        )
+        assertTrue("WebView inherited Android Force Dark", !web.isForceDarkAllowed)
         val elementAtCenter = evaluate(
             web,
             "(document.elementFromPoint(window.innerWidth/2,window.innerHeight/2)||{}).id"
