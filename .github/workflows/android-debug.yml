@@ -51,13 +51,50 @@ jobs:
       - name: Generate Gradle Wrapper
         run: gradle wrapper --gradle-version 8.13 --distribution-type bin
 
+      - name: Restore permanent APK signing key (if configured)
+        shell: bash
+        env:
+          ATLAS_KEYSTORE_B64: ${{ secrets.ATLAS_KEYSTORE_B64 }}
+          ATLAS_SIGN_PASSWORD: ${{ secrets.ATLAS_SIGN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$ATLAS_KEYSTORE_B64" || -z "$ATLAS_SIGN_PASSWORD" ]]; then
+            echo "ATLAS_SIGNING_READY=false" >> "$GITHUB_ENV"
+            echo "::notice::Missing permanent signing secrets. Tests will build, but no APK will be published."
+          else
+            printf '%s' "$ATLAS_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/atlas-mobile-signing.p12"
+            chmod 600 "$RUNNER_TEMP/atlas-mobile-signing.p12"
+            echo "ATLAS_KEYSTORE_PATH=$RUNNER_TEMP/atlas-mobile-signing.p12" >> "$GITHUB_ENV"
+            echo "ATLAS_SIGNING_READY=true" >> "$GITHUB_ENV"
+          fi
+
       - name: Unit tests
         run: ./gradlew --no-daemon :app:testDebugUnitTest
 
       - name: Assemble debug APK
+        env:
+          ATLAS_SIGN_PASSWORD: ${{ secrets.ATLAS_SIGN_PASSWORD }}
         run: ./gradlew --no-daemon :app:assembleDebug
 
+      - name: Verify permanent APK signing fingerprint
+        if: env.ATLAS_SIGNING_READY == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          SIGNER="$(find "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner -type f | sort -V | tail -n 1)"
+          test -x "$SIGNER"
+          "$SIGNER" verify --print-certs "$APK"
+          ACTUAL="$("$SIGNER" verify --print-certs "$APK" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1)"
+          EXPECTED="$(cat docs/SIGNING_CERT_SHA256.txt)"
+          if [[ "$ACTUAL" != "$EXPECTED" ]]; then
+            echo "::error::Signing certificate changed. APK publication blocked."
+            exit 1
+          fi
+          echo "Verified stable Android signing fingerprint: $ACTUAL"
+
       - name: Upload debug APK
+        if: env.ATLAS_SIGNING_READY == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: takip-atlas-mobile-debug-apk
