@@ -13,5 +13,6 @@ data class BrowserUiState(
     val host: String = "instagram.com",
     val canGoBack: Boolean = false,
     val error: String? = null,
-    val generation: Int = 0
+    val generation: Int = 0,
+    val diagnostics: BrowserDiagnostics = BrowserDiagnostics()
 )
