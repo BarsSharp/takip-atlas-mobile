@@ -377,7 +377,7 @@ private fun BrowserScreen(browser: BrowserRuntime, status: BrowserUiState, onClo
                 )
                 Text(
                     if (status.diagnostics.probePage) "TEST"
-                    else if (status.loading) "${status.progress}%" else "Bağlı",
+                    else if (status.loading) "${status.progress}%" else "İzleniyor",
                     color = Muted, fontSize = 11.sp
                 )
             }
