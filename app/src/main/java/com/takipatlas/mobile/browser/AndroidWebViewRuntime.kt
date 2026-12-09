@@ -21,6 +21,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
 import androidx.activity.ComponentActivity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,6 +59,8 @@ class AndroidWebViewRuntime(
 
     private fun createView(): WebView = WebView(activity).apply {
         setBackgroundColor(android.graphics.Color.WHITE)
+        // Force Dark applied by Android 12 / OEM themes can make web dialogs invisible.
+        isForceDarkAllowed = false
         isVerticalScrollBarEnabled = true
         isFocusable = true
         isFocusableInTouchMode = true
@@ -82,6 +86,14 @@ class AndroidWebViewRuntime(
             builtInZoomControls = false
             displayZoomControls = false
             safeBrowsingEnabled = true
+            // Keep the embedded site on its own light rendering path, not Atlas Compose dark UI.
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.ALGORITHMIC_DARKENING)) {
+                WebSettingsCompat.setAlgorithmicDarkeningAllowed(this, false)
+            }
+            @Suppress("DEPRECATION")
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.FORCE_DARK)) {
+                WebSettingsCompat.setForceDark(this, WebSettingsCompat.FORCE_DARK_OFF)
+            }
         }
 
         webChromeClient = object : WebChromeClient() {
